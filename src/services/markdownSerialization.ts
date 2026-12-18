@@ -74,6 +74,12 @@ function list(el: Element, depth = 0): string {
     if (!isTaskList && child.hasAttribute("data-checked")) throw new UnsupportedMarkdownNodeError("checkbox outside task list");
     const checked = child.getAttribute("data-checked");
     if (isTask && checked !== "true" && checked !== "false") throw new UnsupportedMarkdownNodeError("task checked state");
+    if (isTask) {
+      const inputs = Array.from(child.querySelectorAll("input"));
+      if (inputs.some(input => input.type !== "checkbox") || inputs.length > 1 ||
+          (inputs.length === 1 && inputs[0].checked !== (checked === "true")))
+        throw new UnsupportedMarkdownNodeError("conflicting task checkbox state");
+    }
     const nested: Element[] = [];
     let body = "";
     for (const part of Array.from(child.childNodes)) {
