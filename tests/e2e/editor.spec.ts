@@ -22,24 +22,16 @@ test.describe("Whisper Page — Critical User Journeys", () => {
     await expect(page.getByRole("contentinfo", { name: "Status bar" })).toBeVisible();
   });
 
-  test("typing in WYSIWYG mode updates word count", async ({ page }) => {
-    const editor = page.locator(".ProseMirror").first();
-    await editor.click();
-    await editor.fill("Hello world foo bar");
-
-    // Word count should update in status bar
-    const statusBar = page.getByRole("contentinfo", { name: "Status bar" });
-    await expect(statusBar).toContainText("4 word");
-  });
-
-  test("can switch between WYSIWYG and source mode", async ({ page }) => {
-    // Click source mode button
+  test("reader and source editor remain accessible", async ({ page }) => {
+    await expect(page.getByRole("button", { name: "Read mode" })).toBeVisible();
     await page.getByRole("button", { name: "Source mode" }).click();
     await expect(page.locator(".source-editor")).toBeVisible();
+    await page.getByRole("button", { name: "Read mode" }).click();
+    await expect(page.getByRole("main")).toBeVisible();
+  });
 
-    // Switch back to WYSIWYG
-    await page.getByRole("button", { name: "WYSIWYG mode" }).click();
-    await expect(page.locator(".ProseMirror")).toBeVisible();
+  test("rich-text mode is inaccessible while Markdown round-trip is unsafe", async ({ page }) => {
+    await expect(page.getByRole("button", { name: "Rich Text mode" })).toHaveCount(0);
   });
 
   test("can toggle focus mode via keyboard shortcut", async ({ page }) => {
