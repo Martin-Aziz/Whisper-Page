@@ -1,5 +1,4 @@
-import { useRef, useState, useEffect } from "react";
-import WysiwygEditor from "./WysiwygEditor";
+import { useState, useEffect } from "react";
 import SourceEditor from "./SourceEditor";
 import { useEditorStore } from "@/store/editorStore";
 import { useFileStore } from "@/store/fileStore";
@@ -22,7 +21,6 @@ export default function EditorContainer() {
   const { mode, splitMode, isFocusMode, isFullscreenHtml, markdownContent, setFocusMode, setFullscreenHtml, setMode } = useEditorStore();
   const { currentFile } = useFileStore();
   const [html, setHtml] = useState("");
-  const wysiwygRef = useRef(null);
 
   const isHtmlFile = currentFile?.toLowerCase().endsWith(".html") || currentFile?.toLowerCase().endsWith(".htm");
 
@@ -38,8 +36,8 @@ export default function EditorContainer() {
     return () => { cancelled = true; };
   }, [markdownContent, isHtmlFile]);
 
-  const showWysiwyg = mode === "wysiwyg";
-  const showSource = mode === "source";
+  // Persisted older preferences may still contain "wysiwyg". Render source safely.
+  const showSource = mode === "source" || mode === "wysiwyg";
   const showPreview = showSource && splitMode === "preview-right";
   const showReadOnly = mode === "read-only";
 
@@ -60,20 +58,6 @@ export default function EditorContainer() {
             <Focus className="w-4 h-4 text-[var(--color-accent)]" />
             Exit Focus
           </button>
-        </div>
-      )}
-
-      {/* Rich Text mode */}
-      {showWysiwyg && (
-        <div className="editor-scroll flex-1 min-h-0 overflow-y-auto px-6 py-10 custom-scrollbar">
-          <div
-            className={cn(
-              "editor-inner mx-auto",
-              isFocusMode ? "max-w-[680px]" : "max-w-[780px]"
-            )}
-          >
-            <WysiwygEditor ref={wysiwygRef} className="min-h-screen" />
-          </div>
         </div>
       )}
 
@@ -160,11 +144,11 @@ export default function EditorContainer() {
             )}
             {!isFullscreenHtml && (
               <button
-                onClick={() => { setMode("wysiwyg"); }}
+                onClick={() => { setMode("source"); }}
                 className="bg-[var(--color-surface-elevated)] backdrop-blur-md border border-[var(--color-border)] text-[var(--color-text-primary)] hover:bg-[var(--color-border-subtle)] px-4 py-2 rounded-full cursor-pointer shadow-lg cute-bounce flex items-center gap-2 font-medium text-sm transition-all"
               >
                 <PenLine className="w-4 h-4 text-[var(--color-accent)]" />
-                Edit Document
+                Edit Source
               </button>
             )}
           </div>
