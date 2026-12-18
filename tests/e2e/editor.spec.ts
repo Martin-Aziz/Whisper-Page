@@ -34,6 +34,20 @@ test.describe("Whisper Page — Critical User Journeys", () => {
     await expect(page.getByRole("button", { name: "Rich Text mode" })).toHaveCount(0);
   });
 
+  test("opening a document from source mode does not produce false unsaved changes", async ({ page }) => {
+    await page.getByRole("button", { name: "Source mode" }).click();
+    await expect(page.getByRole("contentinfo", { name: "Status bar" })).toContainText("Source");
+    // The browser fallback supplies an in-memory sample document. This tests UI
+    // transitions only; installed Tauri file access needs a separate native test.
+    await page.getByRole("button", { name: "Open file" }).click();
+    await expect(page.getByRole("button", { name: "Read mode" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("contentinfo", { name: "Status bar" })).toContainText("Read");
+    await expect(page.getByLabel("Unsaved changes")).toHaveCount(0);
+    await page.getByRole("button", { name: "Source mode" }).click();
+    await expect(page.locator(".source-editor")).toBeVisible();
+    await expect(page.getByLabel("Unsaved changes")).toHaveCount(0);
+  });
+
   test("can toggle focus mode via keyboard shortcut", async ({ page }) => {
     await page.keyboard.press("Meta+Shift+F");
     // In focus mode the toolbar should be invisible
