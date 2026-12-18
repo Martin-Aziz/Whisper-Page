@@ -61,9 +61,9 @@
       }
     ],
     "publisher": "Whisper Page Contributors",
-    "copyright": "© 2025 Whisper Page Contributors. MIT License.",
+    "copyright": "© 2026 Whisper Page Contributors. Apache-2.0 License.",
     "category": "Productivity",
-    "shortDescription": "A blazingly fast, beautiful local markdown editor",
+    "shortDescription": "A local-first Markdown editor and reading workspace",
     "longDescription": "Whisper Page is a high-performance local markdown editor that combines true WYSIWYG editing, beautiful themes, and professional PDF export—all while using a fraction of the memory of Electron-based alternatives."
   }
 }

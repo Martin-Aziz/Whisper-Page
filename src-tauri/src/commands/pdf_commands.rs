@@ -225,11 +225,10 @@ async fn export_via_chromium(
 
     let margin = format!("{}mm", options.margin_mm);
 
-    let status = tokio::process::Command::new(chrome)
-        .args([
+    let mut command = tokio::process::Command::new(chrome);
+    command.args([
             "--headless",
             "--disable-gpu",
-            "--no-sandbox",
             "--disable-dev-shm-usage",
             &format!("--print-to-pdf={}", output.display()),
             &format!("--paper-width={}", paper_width),
@@ -238,13 +237,15 @@ async fn export_via_chromium(
             &format!("--margin-right={}", margin),
             &format!("--margin-bottom={}", margin),
             &format!("--margin-left={}", margin),
-            if options.include_page_numbers {
-                "--print-to-pdf-no-header"
-            } else {
-                "--print-to-pdf-no-header"
-            },
-            &input_url,
-        ])
+        ]);
+    // Chromium prints page numbers in its default footer. Suppress header/footer only
+    // when the user explicitly disables page numbers.
+    if !options.include_page_numbers {
+        command.arg("--no-pdf-header-footer");
+    }
+
+    let status = command
+        .arg(&input_url)
         .status()
         .await
         .map_err(|e| format!("Failed to launch Chrome: {}", e))?;
