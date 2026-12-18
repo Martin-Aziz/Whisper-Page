@@ -22,6 +22,9 @@ import { useThemeStore } from "@/store/themeStore";
 export default function SourceEditor() {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
+  // CodeMirror dispatches update events for both user edits and programmatic loads.
+  // Never interpret a document replacement originating from the app store as an edit.
+  const applyingExternalContent = useRef(false);
   const themeCompartment = useRef(new Compartment());
 
   const { markdownContent, setMarkdownContent, setCursorPosition } = useEditorStore();
@@ -42,7 +45,7 @@ export default function SourceEditor() {
       }),
       EditorView.lineWrapping,
       EditorView.updateListener.of((update) => {
-        if (update.docChanged) {
+        if (update.docChanged && !applyingExternalContent.current) {
           const content = update.state.doc.toString();
           setMarkdownContent(content);
           setDirty(true);
@@ -90,9 +93,14 @@ export default function SourceEditor() {
 
     const current = view.state.doc.toString();
     if (current !== markdownContent) {
-      view.dispatch({
-        changes: { from: 0, to: current.length, insert: markdownContent },
-      });
+      applyingExternalContent.current = true;
+      try {
+        view.dispatch({
+          changes: { from: 0, to: current.length, insert: markdownContent },
+        });
+      } finally {
+        applyingExternalContent.current = false;
+      }
     }
   }, [markdownContent]);
 
