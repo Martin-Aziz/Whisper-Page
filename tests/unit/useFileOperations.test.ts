@@ -83,6 +83,42 @@ describe("useFileOperations", () => {
         });
     });
 
+    describe("Markdown fidelity at the file boundary", () => {
+        it("writes the exact original Markdown text without HTML conversion", async () => {
+            const original = [
+                "# Lecture Notes",
+                "",
+                "| Topic | Value |",
+                "| --- | --- |",
+                "| Data | 42 |",
+                "",
+                "~~~ts",
+                "const answer = 42;",
+                "~~~",
+                "",
+                "- Parent",
+                "  - Child",
+                "",
+                "Inline **bold**, a [link](https://example.com), and $x^2$.",
+                "",
+            ].join("\n");
+            useFileStore.setState({ currentFile: "/docs/notes.md", isDirty: true });
+            useEditorStore.getState().setMarkdownContent(original);
+            vi.mocked(tauriService.writeFile).mockResolvedValue(undefined);
+
+            const { result } = renderHook(() => useFileOperations());
+            let saved = false;
+            await act(async () => {
+                saved = await result.current.saveFile();
+            });
+
+            expect(saved).toBe(true);
+            expect(tauriService.writeFile).toHaveBeenCalledExactlyOnceWith("/docs/notes.md", original);
+            expect(useEditorStore.getState().markdownContent).toBe(original);
+            expect(useFileStore.getState().isDirty).toBe(false);
+        });
+    });
+
     describe("openFolder", () => {
         it("filters and processes .html and .md files correctly from the directory", async () => {
             vi.mocked(tauriService.openFolderPicker).mockResolvedValue("/project/");
