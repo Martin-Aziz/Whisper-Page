@@ -14,6 +14,15 @@ Items are ordered by business impact × effort ratio.
 
 **Interim containment (December 2026)**: The application now routes Markdown documents to rendered Read mode and requires CodeMirror Source mode for edits. The unsafe TipTap editing surface is disabled pending a validated bidirectional serializer. This blocks the known HTML-write failure but does not complete the underlying conversion work.
 
+**Research and prototype (December 2026)**: The official `@tiptap/markdown` extension was introduced in TipTap 3.7, while this repository still uses TipTap 2. A dependency migration is not assumed to be safe. Added `src/services/markdownSerialization.ts` as a strict experimental HTML-to-Markdown serializer with unit fixtures. Unknown nodes reject instead of silently disappearing; this prototype is **not wired to Save or rich-text editing**. Markdown source editing remains the production-safe path. The serializer also does not yet support TipTap task lists, all math, complex tables, pasted base64 images, or full round-trip fidelity.
+
+**Qualification gates before re-enabling rich text**:
+- Import representative Markdown fixtures through the real TipTap editor, edit, serialize, save, reopen, and compare semantic structures as well as preserved original content.
+- Test heading, GFM tables, nested lists, task lists, image references, math, code languages, HTML blocks, Unicode and line endings.
+- Reject unsupported nodes without modifying the original file, and expose an actionable error.
+- Run Vitest and Playwright in an installed desktop build and verify undo/redo, cursor position, and dirty state.
+- Keep source text byte-identical whenever the document is unchanged; do not silently normalize an untouched file.
+
 **Problem**: TipTap's internal state uses ProseMirror JSON/HTML natively. Storing HTML
 in the Zustand store means round-tripping through the source editor produces HTML-enriched
 markdown rather than clean GFM markdown.
