@@ -39,22 +39,53 @@ function inline(node: Node): string {
   if (tag === "span" && !el.hasAttribute("style")) return content();
   throw new UnsupportedMarkdownNodeError(tag);
 }
+function taskItemContent(node: Node): string {
+  if (node.nodeType === 3 && !(node.textContent ?? "").trim()) return "";
+  if (node.nodeType !== 1) throw new UnsupportedMarkdownNodeError("task item child");
+  const el = node as Element;
+  const tag = el.tagName.toLowerCase();
+  if (tag === "p") return children(el, inline);
+  // TipTap task items wrap content in a div. Preserve every child or reject.
+  if (tag === "div") return Array.from(el.childNodes).map(taskItemContent).join("");
+  if (tag === "label") {
+    const childrenList = Array.from(el.children);
+    if (childrenList.length === 0 || !childrenList.every(child =>
+      child.tagName.toLowerCase() === "input" || child.tagName.toLowerCase() === "span"))
+      throw new UnsupportedMarkdownNodeError("task label");
+    const inputs = childrenList.filter(child => child.tagName.toLowerCase() === "input");
+    if (inputs.length !== 1 || (inputs[0] as HTMLInputElement).type !== "checkbox" ||
+        childrenList.some(child => child.tagName.toLowerCase() === "span" && (child.textContent ?? "").trim()))
+      throw new UnsupportedMarkdownNodeError("task label content");
+    return "";
+  }
+  throw new UnsupportedMarkdownNodeError("task item " + tag);
+}
+
 function list(el: Element, depth = 0): string {
   const ordered = el.tagName.toLowerCase() === "ol";
+  const isTaskList = el.getAttribute("data-type") === "taskList";
+  if (isTaskList && ordered) throw new UnsupportedMarkdownNodeError("ordered task list");
   const start = Number(el.getAttribute("start") ?? 1);
   if (!Number.isInteger(start) || start < 0) throw new UnsupportedMarkdownNodeError("invalid list start");
   return Array.from(el.children).map((child, index) => {
     if (child.tagName.toLowerCase() !== "li") throw new UnsupportedMarkdownNodeError("list child");
+    const isTask = isTaskList && child.getAttribute("data-type") === "taskItem";
+    if (isTaskList && !isTask) throw new UnsupportedMarkdownNodeError("task list child");
+    if (!isTaskList && child.hasAttribute("data-checked")) throw new UnsupportedMarkdownNodeError("checkbox outside task list");
+    const checked = child.getAttribute("data-checked");
+    if (isTask && checked !== "true" && checked !== "false") throw new UnsupportedMarkdownNodeError("task checked state");
     const nested: Element[] = [];
     let body = "";
     for (const part of Array.from(child.childNodes)) {
       if (part.nodeType === 1 && ["ul", "ol"].includes((part as Element).tagName.toLowerCase())) nested.push(part as Element);
+      else if (isTask) body += taskItemContent(part);
       else if (part.nodeType === 1 && (part as Element).tagName.toLowerCase() === "p") body += children(part, inline);
       else body += inline(part);
     }
     const prefix = "  ".repeat(depth) + (ordered ? String(start + index) + ". " : "- ");
     if (!body.trim() && nested.length === 0) throw new UnsupportedMarkdownNodeError("empty list item");
-    return prefix + body.trim() + (nested.length ? "\n" + nested.map(item => list(item, depth + 1)).join("\n") : "");
+    return prefix + (isTask ? (checked === "true" ? "[x] " : "[ ] ") : "") + body.trim() +
+      (nested.length ? "\n" + nested.map(item => list(item, depth + 1)).join("\n") : "");
   }).join("\n");
 }
 function table(el: Element): string {
