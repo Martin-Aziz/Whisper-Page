@@ -20,6 +20,23 @@ describe("strict Markdown serializer (not yet enabled in editing)", () => {
     expect(htmlToMarkdownStrict(input)).toBe("- Parent\n  - Child\n- Next\n");
   });
 
+  it("serializes checked and unchecked TipTap task items", () => {
+    const input = '<ul data-type="taskList">' +
+      '<li data-type="taskItem" data-checked="true"><label><input type="checkbox" checked><span></span></label><div><p>Done</p></div></li>' +
+      '<li data-type="taskItem" data-checked="false"><label><input type="checkbox"><span></span></label><div><p>Next</p></div></li>' +
+      '</ul>';
+    expect(htmlToMarkdownStrict(input)).toBe("- [x] Done\n- [ ] Next\n");
+  });
+
+  it("rejects malformed or contradictory task items", () => {
+    expect(() => htmlToMarkdownStrict('<ul data-type="taskList"><li data-type="taskItem"><p>Missing state</p></li></ul>'))
+      .toThrow(UnsupportedMarkdownNodeError);
+    expect(() => htmlToMarkdownStrict('<ul data-type="taskList"><li data-type="taskItem" data-checked="false"><label><input type="checkbox" checked><span></span></label><div><p>Conflict</p></div></li></ul>'))
+      .toThrow(UnsupportedMarkdownNodeError);
+    expect(() => htmlToMarkdownStrict('<ul data-type="taskList"><li><p>Not a task</p></li></ul>'))
+      .toThrow(UnsupportedMarkdownNodeError);
+  });
+
   it("serializes ordered lists respecting start", () => {
     expect(htmlToMarkdownStrict('<ol start="4"><li><p>Four</p></li><li><p>Five</p></li></ol>'))
       .toBe("4. Four\n5. Five\n");
