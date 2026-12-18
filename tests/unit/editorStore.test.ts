@@ -8,7 +8,7 @@ import { useEditorStore } from "@/store/editorStore";
 describe("useEditorStore", () => {
   beforeEach(() => {
     useEditorStore.setState({
-      mode: "wysiwyg",
+      mode: "read-only",
       splitMode: "off",
       isFocusMode: false,
       isSidebarOpen: false,
@@ -23,8 +23,8 @@ describe("useEditorStore", () => {
   });
 
   describe("mode management", () => {
-    it("starts in wysiwyg mode", () => {
-      expect(useEditorStore.getState().mode).toBe("wysiwyg");
+    it("starts in read mode", () => {
+      expect(useEditorStore.getState().mode).toBe("read-only");
     });
 
     it("switches to source mode", () => {
@@ -32,10 +32,10 @@ describe("useEditorStore", () => {
       expect(useEditorStore.getState().mode).toBe("source");
     });
 
-    it("switches back from source to wysiwyg", () => {
+    it("redirects unsafe rich-text mode to source", () => {
       useEditorStore.getState().setMode("source");
       useEditorStore.getState().setMode("wysiwyg");
-      expect(useEditorStore.getState().mode).toBe("wysiwyg");
+      expect(useEditorStore.getState().mode).toBe("source");
     });
   });
 

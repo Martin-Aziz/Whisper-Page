@@ -12,6 +12,8 @@ Items are ordered by business impact × effort ratio.
 **Effort**: 2–3 days
 **Owner**: Core team
 
+**Interim containment (December 2026)**: The application now routes Markdown documents to rendered Read mode and requires CodeMirror Source mode for edits. The unsafe TipTap editing surface is disabled pending a validated bidirectional serializer. This blocks the known HTML-write failure but does not complete the underlying conversion work.
+
 **Problem**: TipTap's internal state uses ProseMirror JSON/HTML natively. Storing HTML
 in the Zustand store means round-tripping through the source editor produces HTML-enriched
 markdown rather than clean GFM markdown.

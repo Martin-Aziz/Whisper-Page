@@ -13,7 +13,7 @@ import { useFileOperations } from "./useFileOperations";
  *  - Cmd/Ctrl + P      → Export PDF modal
  *  - Cmd/Ctrl + \      → Toggle sidebar
  *  - Cmd/Ctrl + Shift + F → Toggle focus mode
- *  - Cmd/Ctrl + E      → Toggle source / Rich Text mode
+ *  - Cmd/Ctrl + E      → Toggle source / read mode
  *  - F11               → Toggle fullscreen
  */
 export function useKeyboardShortcuts() {
@@ -69,7 +69,7 @@ export function useKeyboardShortcuts() {
 
       if (mod && e.key === "e") {
         e.preventDefault();
-        setMode(mode === "wysiwyg" ? "source" : "wysiwyg");
+        setMode(mode === "source" ? "read-only" : "source");
         return;
       }
     }
