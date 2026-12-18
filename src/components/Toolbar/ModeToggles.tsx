@@ -1,29 +1,25 @@
-import { FileText, Monitor, Split, Focus, Download } from "lucide-react";
+import { BookOpen, Monitor, Split, Focus, Download } from "lucide-react";
 import { useEditorStore } from "@/store/editorStore";
-import { useFileStore } from "@/store/fileStore";
 import Tooltip from "@/components/common/Tooltip";
 import Button from "@/components/common/Button";
 import { Separator } from "./Separator";
 
 export function ModeToggles() {
     const { mode, setMode, splitMode, setSplitMode, isFocusMode, setFocusMode, openExportModal } = useEditorStore();
-    const { currentFile } = useFileStore();
-    const isHtmlFile = currentFile?.toLowerCase().endsWith(".html") || currentFile?.toLowerCase().endsWith(".htm");
 
     return (
         <>
-            <Tooltip content={isHtmlFile ? "Rich Text not available for HTML" : "Rich Text mode"} shortcut={isHtmlFile ? "" : "⌘E"}>
+            <Tooltip content="Read document" shortcut="⌘E">
                 <Button
                     className="cute-bounce"
                     variant="ghost"
                     size="sm"
-                    isActive={mode === "wysiwyg"}
-                    disabled={isHtmlFile}
-                    onClick={() => { if (!isHtmlFile) setMode("wysiwyg"); }}
-                    aria-label="Rich Text mode"
-                    aria-pressed={mode === "wysiwyg"}
+                    isActive={mode === "read-only"}
+                    onClick={() => { setMode("read-only"); }}
+                    aria-label="Read mode"
+                    aria-pressed={mode === "read-only"}
                 >
-                    <FileText size={15} />
+                    <BookOpen size={15} />
                 </Button>
             </Tooltip>
 
