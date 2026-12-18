@@ -113,7 +113,8 @@ describe("useFileOperations", () => {
             });
 
             expect(saved).toBe(true);
-            expect(tauriService.writeFile).toHaveBeenCalledExactlyOnceWith("/docs/notes.md", original);
+            expect(tauriService.writeFile).toHaveBeenCalledTimes(1);
+            expect(tauriService.writeFile).toHaveBeenCalledWith("/docs/notes.md", original);
             expect(useEditorStore.getState().markdownContent).toBe(original);
             expect(useFileStore.getState().isDirty).toBe(false);
         });
