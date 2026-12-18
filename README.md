@@ -19,8 +19,8 @@ Built on [Tauri 2](https://tauri.app) (Rust backend) instead of Electron. Startu
 
 | Feature | Status |
 |---------|--------|
-| Rich-text editing (TipTap/ProseMirror; Markdown round-trip fidelity under repair) | ⚠️ Limited |
-| Source mode with syntax highlighting (CodeMirror 6) | ✅ MVP |
+| Rich-text editing (TipTap/ProseMirror) | ⏸️ Disabled until Markdown round-trip is safe |
+| Source mode with syntax highlighting (CodeMirror 6) | ✅ MVP |\n| Rendered reading mode | ✅ MVP |
 | Split-pane live preview | ✅ MVP |
 | PDF export (requires installed Chrome/Chromium) | ✅ MVP |
 | GitHub-flavored markdown (tables, task lists, code blocks) | ✅ MVP |
@@ -199,6 +199,10 @@ Apache-2.0 — see [LICENSE](LICENSE).
 ## Current limitations
 
 - Opening/reading existing PDF or EPUB books is not yet implemented; PDF **export** is not PDF **import**.
-- Rich-text edits may serialize as HTML rather than lossless Markdown. Back up important `.md` files before editing until round-trip validation is implemented.
+- Rich-text editing is temporarily disabled because the old TipTap v2 integration serialized changes as HTML. Markdown now opens in rendered Read mode, and Source mode provides direct, lossless editing of the original file. This is a containment measure, not a finished bidirectional serializer.
 - HTML preview is intentionally sandboxed without script execution. Interactive HTML apps are not a supported preview format.
 - The advertised update feature and platform-specific packaging require release qualification before public distribution.
+
+## Data integrity during the editor migration
+
+Until Markdown/TipTap round-trip conversion passes comprehensive tests, all Markdown files open in reading mode and are edited through CodeMirror's source mode. The former Rich Text button and shortcut have been replaced by Read/Source navigation, with a fallback for older persisted WYSIWYG preferences. Do not re-enable the rich editor without import/edit/save/reopen fixtures for headings, nested lists, GFM tables, fenced code, links, images, and math.
