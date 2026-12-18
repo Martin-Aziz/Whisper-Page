@@ -92,7 +92,7 @@ export default function StatusBar() {
           )}
           aria-label={`Editor mode: ${mode === "wysiwyg" ? "Rich Text" : mode}`}
         >
-          {mode === "wysiwyg" ? "Rich Text" : "Source"}
+          {mode === "wysiwyg" ? "Rich Text" : mode === "read-only" ? "Read" : "Source"}
         </span>
       </div>
     </footer>
