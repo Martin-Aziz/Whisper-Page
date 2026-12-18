@@ -81,7 +81,7 @@ function countWords(text: string): number {
 export const useEditorStore = create<EditorState>()(
   persist(
     (set, get) => ({
-      mode: "wysiwyg",
+      mode: "read-only",
       splitMode: "off",
       isFocusMode: false,
       isSidebarOpen: false,
@@ -96,7 +96,9 @@ export const useEditorStore = create<EditorState>()(
       cursorColumn: 1,
       _formatCommandHandler: null,
 
-      setMode: (mode) => set({ mode }),
+      // TipTap v2 currently emits HTML for rich-text edits. Never enter
+      // WYSIWYG until Markdown serialization has been validated.
+      setMode: (mode) => set({ mode: mode === "wysiwyg" ? "source" : mode }),
       setSplitMode: (splitMode) => set({ splitMode }),
       setFocusMode: (isFocusMode) => set({ isFocusMode }),
       toggleSidebar: () =>
@@ -134,7 +136,7 @@ export const useEditorStore = create<EditorState>()(
     {
       name: "whisper-page-editor-prefs",
       partialize: (state) => ({
-        mode: state.mode,
+        mode: state.mode === "wysiwyg" ? "source" : state.mode,
         splitMode: state.splitMode,
         isSidebarOpen: state.isSidebarOpen,
       }),
