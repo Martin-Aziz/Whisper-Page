@@ -105,7 +105,7 @@ export function useFileOperations() {
       setMarkdownContent(content);
       setCurrentFile(path);
       const isHtml = name.toLowerCase().endsWith(".html") || name.toLowerCase().endsWith(".htm");
-      setMode(isHtml ? "source" : "wysiwyg");
+      setMode(isHtml ? "source" : "read-only");
       addRecentFile({ path, name, lastOpened: Math.floor(Date.now() / 1000) });
       return true;
     } catch (err) {
@@ -170,7 +170,7 @@ export function useFileOperations() {
         setMarkdownContent(content);
         setCurrentFile(path);
         const isHtml = name.toLowerCase().endsWith(".html") || name.toLowerCase().endsWith(".htm");
-        setMode(isHtml ? "source" : "wysiwyg");
+        setMode(isHtml ? "source" : "read-only");
         addRecentFile({ path, name, lastOpened: Math.floor(Date.now() / 1000) });
         return true;
       } catch (err) {
@@ -191,7 +191,7 @@ export function useFileOperations() {
 
     setMarkdownContent("");
     setCurrentFile(null);
-    setMode("wysiwyg");
+    setMode("source");
     setDirty(false);
     return true;
   }, [setMarkdownContent, setCurrentFile, setDirty, setMode, confirmLossyTransition]);
