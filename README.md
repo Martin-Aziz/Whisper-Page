@@ -2,8 +2,8 @@
 
 > **Write at the speed of thought** — A blazingly fast, beautiful local markdown editor built with Tauri + React.
 
-[![CI](https://github.com/lumina-editor/lumina/actions/workflows/ci.yml/badge.svg)](https://github.com/lumina-editor/lumina/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/Martin-Aziz/Whisper-Page/actions/workflows/ci.yml/badge.svg)](https://github.com/Martin-Aziz/Whisper-Page/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
 ---
 
@@ -11,7 +11,7 @@
 
 Whisper Page is a **local-first desktop markdown editor** that combines the editing experience of Typora with the performance of a native application. Your files are plain `.md` files on your filesystem — no proprietary database, no cloud lock-in, no subscription.
 
-Built on [Tauri 2](https://tauri.app) (Rust backend) instead of Electron, Whisper Page uses **30–50 MB RAM** at idle versus 200–500 MB for Electron apps, starts in under 500ms, and ships as a ~10 MB binary.
+Built on [Tauri 2](https://tauri.app) (Rust backend) instead of Electron. Startup time, memory usage, and release bundle sizes require repeatable benchmarks on each supported platform; no performance figures are guaranteed.
 
 ---
 
@@ -19,10 +19,10 @@ Built on [Tauri 2](https://tauri.app) (Rust backend) instead of Electron, Whispe
 
 | Feature | Status |
 |---------|--------|
-| True WYSIWYG editing (TipTap/ProseMirror) | ✅ MVP |
+| Rich-text editing (TipTap/ProseMirror; Markdown round-trip fidelity under repair) | ⚠️ Limited |
 | Source mode with syntax highlighting (CodeMirror 6) | ✅ MVP |
 | Split-pane live preview | ✅ MVP |
-| One-click PDF export (headless Chrome) | ✅ MVP |
+| PDF export (requires installed Chrome/Chromium) | ✅ MVP |
 | GitHub-flavored markdown (tables, task lists, code blocks) | ✅ MVP |
 | Table insert wizard | ✅ MVP |
 | Dark / light / system theme | ✅ MVP |
@@ -72,8 +72,8 @@ Built on [Tauri 2](https://tauri.app) (Rust backend) instead of Electron, Whispe
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/lumina-editor/lumina.git
-cd lumina
+git clone https://github.com/Martin-Aziz/Whisper-Page.git
+cd Whisper-Page
 
 # 2. Install frontend dependencies
 npm install
@@ -119,7 +119,7 @@ npm run lint
 ### Project Structure
 
 ```
-lumina/
+Whisper-Page/
 ├── src/                    # React frontend (TypeScript)
 │   ├── components/
 │   │   ├── Editor/         # WysiwygEditor, SourceEditor, EditorContainer
@@ -163,16 +163,9 @@ lumina/
 
 ---
 
-## Performance vs Competitors
+## Performance measurement
 
-| Editor | Startup | RAM (idle) | Bundle |
-|--------|---------|------------|--------|
-| **Whisper Page** | **~0.5s** | **~50MB** | **~10MB** |
-| Typora | ~1.5s | ~150MB | ~80MB |
-| Obsidian | ~2s | ~200MB | ~120MB |
-| VS Code | ~3s | ~300MB | ~200MB |
-
----
+The project has not published reproducible application startup, idle RAM, or package-size benchmarks. Do not treat earlier estimates as verified comparisons against other applications.
 
 ## Architecture Decisions
 
@@ -201,4 +194,11 @@ All PRs require CI to pass (types + lint + tests ≥90% coverage).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Apache-2.0 — see [LICENSE](LICENSE).
+
+## Current limitations
+
+- Opening/reading existing PDF or EPUB books is not yet implemented; PDF **export** is not PDF **import**.
+- Rich-text edits may serialize as HTML rather than lossless Markdown. Back up important `.md` files before editing until round-trip validation is implemented.
+- HTML preview is intentionally sandboxed without script execution. Interactive HTML apps are not a supported preview format.
+- The advertised update feature and platform-specific packaging require release qualification before public distribution.

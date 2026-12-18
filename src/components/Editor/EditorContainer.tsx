@@ -105,7 +105,7 @@ export default function EditorContainer() {
                     id="html-preview-frame"
                     className="w-full h-full border-none bg-white rounded-xl shadow-sm"
                     srcDoc={html}
-                    sandbox="allow-scripts allow-same-origin"
+                    sandbox=""
                     title="HTML Preview"
                   />
                   <div className="absolute top-4 right-4 z-10 flex gap-2">
@@ -181,7 +181,7 @@ export default function EditorContainer() {
                 id="html-preview-frame"
                 className="w-full h-full border-none min-h-[70vh]"
                 srcDoc={html}
-                sandbox="allow-scripts allow-same-origin"
+                sandbox=""
                 title="HTML View"
               />
             ) : (
