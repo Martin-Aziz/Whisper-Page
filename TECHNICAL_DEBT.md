@@ -36,6 +36,14 @@ This requires schema mapping for all TipTap nodes to markdown equivalents.
 
 ---
 
+## P1 — Document Lifecycle Safety
+
+**December 2026 stabilization**: File operation handlers now share one in-flight guard across UI entry points. Reopening the active file triggers the unsaved-changes confirmation too. Saving acknowledges the text actually written; edits made during a write remain dirty, and edits during a pending read prevent replacement. Folder navigation no longer prompts to discard because it does not replace the active document.
+
+**Remaining qualification**: Run the unit and desktop integration suites with real Tauri IPC. Add external-modification conflict detection, close/quit protection and recovery of unsaved drafts after crashes. Concurrent commands currently return false instead of queuing; user-facing busy/error feedback is still needed. Markdown rich-text round-trip remains disabled.
+
+---
+
 ## P2 — PDF Export Without Chrome Dependency
 
 **Type**: Infrastructure
