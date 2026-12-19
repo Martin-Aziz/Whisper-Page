@@ -14,6 +14,9 @@ import { tauriService } from "@/services/tauriService";
 import { useFileOperations } from "@/hooks/useFileOperations";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { confirm } from "@tauri-apps/plugin-dialog";
+import { isTauri } from "@tauri-apps/api/core";
 
 /**
  * Root application component.
@@ -81,19 +84,47 @@ export default function App() {
     };
   }, [openFilePath, setMode]);
 
-  // Warn before closing/reloading when there are unsaved changes.
+  // Native close requests need their own handler. Browser unload is a fallback.
   useEffect(() => {
-    function handleBeforeUnload(event: BeforeUnloadEvent) {
-      if (!isDirty) return;
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+    let closing = false;
 
+    function handleBeforeUnload(event: BeforeUnloadEvent) {
+      if (!useFileStore.getState().isDirty) return;
       event.preventDefault();
+      event.returnValue = "";
     }
 
-    window.addEventListener("beforeunload", handleBeforeUnload);
+    if (isTauri()) {
+      const currentWindow = getCurrentWindow();
+      void currentWindow.onCloseRequested((event) => {
+        if (!useFileStore.getState().isDirty) return;
+        event.preventDefault();
+        if (closing) return;
+        closing = true;
+        void confirm("You have unsaved changes. Close and discard them?", {
+          title: "Unsaved changes",
+          kind: "warning",
+        }).then(async (discard) => {
+          if (discard) await currentWindow.destroy();
+        }).catch((error: unknown) => {
+          console.error("Failed to confirm window close:", error);
+        }).finally(() => { closing = false; });
+      }).then((stop) => {
+        if (disposed) stop();
+        else unlisten = stop;
+      }).catch((error: unknown) => console.error("Failed to register close protection:", error));
+    } else {
+      window.addEventListener("beforeunload", handleBeforeUnload);
+    }
+
     return () => {
+      disposed = true;
+      unlisten?.();
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };
-  }, [isDirty]);
+  }, []);
 
   // Keep the OS window title in sync with current file state
   useEffect(() => {
